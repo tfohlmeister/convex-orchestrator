@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+const envBool = (defaultValue: 'true' | 'false' = 'true') =>
+  z
+    .string()
+    .default(defaultValue)
+    .transform((v) => v.toLowerCase() !== 'false' && v !== '0');
+
 const envSchema = z.object({
   BASE_DOMAIN: z.string().min(3),
   // Public URL scheme + optional port-suffix for the user-facing URLs of each
@@ -31,10 +37,7 @@ const envSchema = z.object({
   // private channel (SSH local forward, VPN) instead of through the shared
   // Traefik. Per-instance routers are still written either way; only the
   // orchestrator/dashboard hosts are gated.
-  TRAEFIK_SELF_ROUTES_ENABLED: z
-    .string()
-    .transform((v) => v.toLowerCase() !== 'false' && v !== '0')
-    .default('true'),
+  TRAEFIK_SELF_ROUTES_ENABLED: envBool(),
   // Cert resolver name. Empty/unset → write `tls: {}` so Traefik serves the
   // default certificate from its cert store (useful for self-signed setups).
   TRAEFIK_CERT_RESOLVER: z.string().default(''),
@@ -77,10 +80,7 @@ const envSchema = z.object({
   // Master switch for the per-instance scheduled-restart scheduler. When
   // false the scheduler thread doesn't start; manual force-restart-backend
   // still works. Per-instance opt-in is via restart_enabled on each row.
-  RESTART_SCHEDULER_ENABLED: z
-    .string()
-    .transform((v) => v.toLowerCase() !== 'false' && v !== '0')
-    .default('true'),
+  RESTART_SCHEDULER_ENABLED: envBool(),
   // Default cron used when an instance is restart-enabled but has no
   // `restart_cron` override. Local time. 04:00 daily — after the 03:00
   // default backup cron so a restart never interrupts the day's backup.
@@ -89,10 +89,7 @@ const envSchema = z.object({
   // ---------------- Backup / restore ----------------
   // Master switch. When false the scheduler thread doesn't start; manual
   // /backup + /restore endpoints still work.
-  BACKUP_SCHEDULER_ENABLED: z
-    .string()
-    .transform((v) => v.toLowerCase() !== 'false' && v !== '0')
-    .default('true'),
+  BACKUP_SCHEDULER_ENABLED: envBool(),
   // Default cron expression when an instance has no `backup_cron` override.
   // Local time. 03:00 daily.
   BACKUP_DEFAULT_CRON: z.string().default('0 3 * * *'),

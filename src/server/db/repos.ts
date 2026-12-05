@@ -153,10 +153,9 @@ export class InstanceRepo {
 
   listByStatus(status: InstanceStatus): Instance[] {
     const rows = this.db
-      .query<
-        InstanceRow,
-        [InstanceStatus]
-      >('SELECT * FROM instances WHERE status = ? ORDER BY name')
+      .query<InstanceRow, [InstanceStatus]>(
+        'SELECT * FROM instances WHERE status = ? ORDER BY name',
+      )
       .all(status);
     return rows.map((r) => this.rowToInstance(r));
   }
@@ -546,10 +545,9 @@ export class BackupRepo {
 
   recentFor(instanceName: string, limit = 50): Backup[] {
     const rows = this.db
-      .query<
-        BackupRow,
-        [string, number]
-      >('SELECT * FROM backups WHERE instance_name = ? ORDER BY started_at DESC LIMIT ?')
+      .query<BackupRow, [string, number]>(
+        'SELECT * FROM backups WHERE instance_name = ? ORDER BY started_at DESC LIMIT ?',
+      )
       .all(instanceName, limit);
     return rows.map((r) => this.rowToBackup(r));
   }
@@ -559,30 +557,27 @@ export class BackupRepo {
   // is subject to standard retention.
   listOlderThan(instanceName: string, source: BackupSource, cutoffMs: number): Backup[] {
     const rows = this.db
-      .query<
-        BackupRow,
-        [string, BackupSource, number]
-      >("SELECT * FROM backups WHERE instance_name = ? AND source = ? AND started_at < ? AND status = 'complete' ORDER BY started_at")
+      .query<BackupRow, [string, BackupSource, number]>(
+        "SELECT * FROM backups WHERE instance_name = ? AND source = ? AND started_at < ? AND status = 'complete' ORDER BY started_at",
+      )
       .all(instanceName, source, cutoffMs);
     return rows.map((r) => this.rowToBackup(r));
   }
 
   latestFor(instanceName: string): Backup | null {
     const r = this.db
-      .query<
-        BackupRow,
-        [string]
-      >('SELECT * FROM backups WHERE instance_name = ? ORDER BY started_at DESC LIMIT 1')
+      .query<BackupRow, [string]>(
+        'SELECT * FROM backups WHERE instance_name = ? ORDER BY started_at DESC LIMIT 1',
+      )
       .get(instanceName);
     return r ? this.rowToBackup(r) : null;
   }
 
   latestCompleteFor(instanceName: string): Backup | null {
     const r = this.db
-      .query<
-        BackupRow,
-        [string]
-      >("SELECT * FROM backups WHERE instance_name = ? AND status = 'complete' ORDER BY started_at DESC LIMIT 1")
+      .query<BackupRow, [string]>(
+        "SELECT * FROM backups WHERE instance_name = ? AND status = 'complete' ORDER BY started_at DESC LIMIT 1",
+      )
       .get(instanceName);
     return r ? this.rowToBackup(r) : null;
   }
@@ -591,10 +586,9 @@ export class BackupRepo {
   // the scheduler to suspend automatic backups after 3 strikes.
   consecutiveAutoFailures(instanceName: string): number {
     const rows = this.db
-      .query<
-        { status: BackupStatus },
-        [string]
-      >("SELECT status FROM backups WHERE instance_name = ? AND source = 'auto' ORDER BY started_at DESC LIMIT 10")
+      .query<{ status: BackupStatus }, [string]>(
+        "SELECT status FROM backups WHERE instance_name = ? AND source = 'auto' ORDER BY started_at DESC LIMIT 10",
+      )
       .all(instanceName);
     let count = 0;
     for (const r of rows) {
@@ -606,10 +600,9 @@ export class BackupRepo {
 
   listRunningStarted(beforeMs: number): Backup[] {
     const rows = this.db
-      .query<
-        BackupRow,
-        [number]
-      >("SELECT * FROM backups WHERE status = 'running' AND started_at < ?")
+      .query<BackupRow, [number]>(
+        "SELECT * FROM backups WHERE status = 'running' AND started_at < ?",
+      )
       .all(beforeMs);
     return rows.map((r) => this.rowToBackup(r));
   }
@@ -647,13 +640,7 @@ export interface AuditEntry {
 // writes here on every state transition so a poll after orchestrator
 // restart returns the last known state instead of a misleading 404.
 export type RestoreJobStatus =
-  | 'queued'
-  | 'pre-backup'
-  | 'stopping'
-  | 'starting'
-  | 'importing'
-  | 'complete'
-  | 'failed';
+  'queued' | 'pre-backup' | 'stopping' | 'starting' | 'importing' | 'complete' | 'failed';
 
 export interface PersistedRestoreJob {
   id: string;

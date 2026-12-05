@@ -13,13 +13,7 @@ import { runImport } from './cli.ts';
 import { OrchestratorError } from '../api/errors.ts';
 
 export type RestoreJobStatus =
-  | 'queued'
-  | 'pre-backup'
-  | 'stopping'
-  | 'starting'
-  | 'importing'
-  | 'complete'
-  | 'failed';
+  'queued' | 'pre-backup' | 'stopping' | 'starting' | 'importing' | 'complete' | 'failed';
 
 export interface RestoreJob {
   id: string;

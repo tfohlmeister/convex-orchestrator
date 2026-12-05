@@ -476,9 +476,7 @@ function EmptyChart({ label }: { label: string }) {
 }
 
 type LogStreamState =
-  | { kind: 'connecting' }
-  | { kind: 'live' }
-  | { kind: 'disconnected'; error: string };
+  { kind: 'connecting' } | { kind: 'live' } | { kind: 'disconnected'; error: string };
 
 function LogsAuditPanel({
   name,
